@@ -25,13 +25,24 @@ SET100_TICKERS = [
     "TLI","TOA","TOP","TRUE","TTB","TU","VGI","WHA","WHAUP"
 ]
 
-CRYPTO30 = [
-    "BTC-USD","ETH-USD","XRP-USD","BNB-USD","SOL-USD","DOGE-USD","TRX-USD",
-    "ADA-USD","HYPE-USD","LINK-USD","SUI-USD","XLM-USD","AVAX-USD","BCH-USD",
-    "HBAR-USD","LTC-USD","LEO-USD","SHIB-USD","CRO-USD","TON-USD","MNT-USD",
-    "DOT-USD","XMR-USD","UNI-USD","WLFI-USD","OKB-USD","AAVE-USD","ENA-USD",
-    "PEPE-USD","BGB-USD"
+CRYPTO100 = [
+    "BTC-USD","ETH-USD","USDT-USD","BNB-USD","XRP-USD","SOL-USD","USDC-USD",
+    "DOGE-USD","TRX-USD","ADA-USD","HYPE-USD","LINK-USD","USDE-USD","XLM-USD",
+    "BCH-USD","SUI-USD","AVAX-USD","LEO-USD","HBAR-USD","LTC-USD","MNT-USD",
+    "SHIB-USD","TON-USD","CRO-USD","XMR-USD","DAI-USD","DOT-USD","TAO-USD",
+    "UNI-USD","ZEC-USD","AAVE-USD","OKB-USD","WLFI-USD","BGB-USD","PEPE-USD",
+    "ENA-USD","NEAR-USD","ASTER-USD","USD1-USD","APT-USD","ETC-USD","PYUSD-USD",
+    "ONDO-USD","IP-USD","M-USD","WLD-USD","POL-USD","ICP-USD","KCS-USD","ARB-USD",
+    "PI-USD","ALGO-USD","KAS-USD","VET-USD","ATOM-USD","PENGU-USD","RENDER-USD",
+    "SKY-USD","FLR-USD","PUMP-USD","SEI-USD","GT-USD","BONK-USD","PAXG-USD",
+    "TRUMP-USD","CAKE-USD","JUP-USD","FIL-USD","IMX-USD","SPX-USD","XDC-USD",
+    "QNT-USD","FDUSD-USD","XAUT-USD","2Z-USD","INJ-USD","TIA-USD","LDO-USD",
+    "STX-USD","OP-USD","RLUSD-USD","CRV-USD","XPL-USD","AERO-USD","FET-USD",
+    "NEXO-USD","GRT-USD","PYTH-USD","FLOKI-USD","KAIA-USD","MYX-USD","SNX-USD",
+    "XTZ-USD","MORPHO-USD","ATH-USD","ETHFI-USD","ENS-USD","PENDLE-USD",
+    "AB-USD","IOTA-USD"
 ]
+
 
 FOREX = ["USDTHB=X","JPYTHB=X"]
 COMMODITIES = ["GC=F","SI=F","CL=F","HG=F","NG=F"]
@@ -117,7 +128,7 @@ with col2:
         "SET50","SET100",
         "SET50 Relative Strength (SET50 as base)",
         "SET100 Relative Strength (SET50 as base)",
-        "Crypto 30","Crypto 30 Relative Strength (BTC as base)","Crypto 30 Relative Strength (ETH as base)",
+        "Crypto 100","Crypto 100 Relative Strength (BTC as base)","Crypto 100  Relative Strength (ETH as base)",
         "Forex Pair","Commodity","Commodity Relative Strength (Gold as base)"
     ], default=["SET50"])
 
@@ -171,28 +182,28 @@ if run:
             data.append([f"{s}/SET50", sig])
         results["SET100 RS"] = pd.DataFrame(data, columns=["Symbol","Signal"])
 
-    if "Crypto 30" in groups:
+    if "Crypto 100" in groups:
         data = []
-        for s in CRYPTO30:
+        for s in CRYPTO100:
             df = fetch_yahoo(s, interval, period)
             sig = macd_cross(df)
             data.append([s.replace("-USD",""), sig])
-        results["Crypto 30"] = pd.DataFrame(data, columns=["Symbol","Signal"])
+        results["Crypto 100"] = pd.DataFrame(data, columns=["Symbol","Signal"])
 
-    if "Crypto 30 Relative Strength (BTC as base)" in groups:
+    if "Crypto 100 Relative Strength (BTC as base)" in groups:
         base = "BTC-USD"
         data = []
-        for s in CRYPTO30:
+        for s in CRYPTO100:
             if s==base: continue
             rs = relative_strength(s, base, interval, period)
             sig = macd_cross(rs)
             data.append([f"{s.replace('-USD','')}/BTC", sig])
         results["Crypto RS (BTC)"] = pd.DataFrame(data, columns=["Symbol","Signal"])
 
-    if "Crypto 30 Relative Strength (ETH as base)" in groups:
+    if "Crypto 100 Relative Strength (ETH as base)" in groups:
         base = "ETH-USD"
         data = []
-        for s in CRYPTO30:
+        for s in CRYPTO100:
             if s==base: continue
             rs = relative_strength(s, base, interval, period)
             sig = macd_cross(rs)
