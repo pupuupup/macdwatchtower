@@ -129,7 +129,7 @@ for s in forex_pairs:
 # ===== Relative Strength =====
 print("\n=== Relative Strength Cross Scanner ===")
 
-#หุ้นไทย / SET100 proxy (ใช้ TDEX.BK แทน)
+#à¸«à¸¸à¹à¸à¹à¸à¸¢ / SET100 proxy (à¹à¸à¹ TDEX.BK à¹à¸à¸)
 for s in set100_tickers:
     rs_df = relative_strength(s, "TDEX.BK")
     if rs_df is not None:
@@ -151,4 +151,5 @@ for a, b in pairs:
     if rs_df is not None:
         status = macd_cross(rs_df.rename(columns={"RS": "Close"}))
         print_status(f"{a}/{b}", status)
+
 
