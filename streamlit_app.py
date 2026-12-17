@@ -69,7 +69,14 @@ def fetch_yahoo(symbol, interval="1d", period="6mo"):
         df = yf.download(symbol, interval=interval, period=period, progress=False, auto_adjust=False)
         if df is None or df.empty:
             return None
-        return df[["Close"]]
+        close = df["Close"]
+        # New yfinance returns MultiIndex columns -> df["Close"] is a DataFrame
+        if isinstance(close, pd.DataFrame):
+            close = close.iloc[:, 0]
+        close = pd.to_numeric(close, errors="coerce").dropna()
+        if close.empty:
+            return None
+        return close.to_frame(name="Close")
     except Exception:
         return None
 
@@ -78,16 +85,16 @@ def macd_cross(df):
         return "None"
     exp1 = df["Close"].ewm(span=12, adjust=False).mean()
     exp2 = df["Close"].ewm(span=26, adjust=False).mean()
-    macd = exp1 - exp2
+    macd = (exp1 - exp2).to_numpy(dtype=float).ravel()
     signals = []
-    prev_val = float(macd.iloc[-3])
-    last_val = float(macd.iloc[-2])
+    prev_val = float(macd[-3])
+    last_val = float(macd[-2])
     if prev_val < 0 and last_val > 0:
         signals.append("CrossUp(1d ago)")
     elif prev_val > 0 and last_val < 0:
         signals.append("CrossDown(1d ago)")
-    prev_val = float(macd.iloc[-2])
-    last_val = float(macd.iloc[-1])
+    prev_val = float(macd[-2])
+    last_val = float(macd[-1])
     if prev_val < 0 and last_val > 0:
         signals.append("CrossUp(today)")
     elif prev_val > 0 and last_val < 0:
@@ -109,19 +116,18 @@ def relative_strength(sym_a, sym_b, interval="1d", period="6mo"):
 # =========================
 # Streamlit UI
 # =========================
-st.title("ð MACD Watchtower by pupuupup")
+st.title("MACD Watchtower by pupuupup")
 st.markdown(
     """
-    â ï¸ à¸à¸³à¸à¸µà¹à¹à¸à¸ (Disclaimer)
+**Disclaimer**
 
-    à¹à¸à¸£à¸·à¹à¸­à¸à¸¡à¸·à¸­à¸à¸µà¹ MACD Watchtower by pupuupup à¸à¸¹à¸à¸ªà¸£à¹à¸²à¸à¸à¸¶à¹à¸à¹à¸à¸·à¹à¸­à¸§à¸±à¸à¸à¸¸à¸à¸£à¸°à¸ªà¸à¸à¹à¸à¹à¸²à¸à¸à¸²à¸£à¸¨à¸¶à¸à¸©à¸²à¹à¸¥à¸°à¸à¸²à¸£à¸§à¸´à¸à¸±à¸¢à¹à¸à¹à¸²à¸à¸±à¹à¸
-    à¹à¸¡à¹à¸à¸·à¸­à¹à¸à¹à¸à¸à¸³à¹à¸à¸°à¸à¸³à¸à¸²à¸à¸à¸²à¸£à¹à¸à¸´à¸ à¸à¸²à¸£à¸¥à¸à¸à¸¸à¸ à¸«à¸£à¸·à¸­à¸ªà¸±à¸à¸à¸²à¸à¸à¸²à¸£à¸à¸·à¹à¸­à¸à¸²à¸¢ à¹à¸à¹à¸­à¸¢à¹à¸²à¸à¹à¸
+MACD Watchtower by pupuupup is for educational and research purposes only.
+It is not investment, financial, or trading advice, and it is not a buy or sell signal.
 
-    à¸à¸¹à¹à¹à¸à¹à¸à¸²à¸à¸à¸¸à¸à¸à¸à¸à¹à¸­à¸à¸£à¸±à¸à¸à¸´à¸à¸à¸­à¸à¸à¹à¸­à¸à¸²à¸£à¸à¸±à¸à¸ªà¸´à¸à¹à¸à¹à¸à¸à¸²à¸£à¸à¸·à¹à¸­à¸à¸²à¸¢à¹à¸¥à¸°à¸¥à¸à¸à¸¸à¸à¸à¸­à¸à¸à¸à¹à¸­à¸à¸à¸±à¹à¸à¸«à¸¡à¸
-    à¸à¸¹à¹à¸à¸±à¸à¸à¸²à¹à¸¡à¹à¸£à¸±à¸à¸à¸´à¸à¸à¸­à¸à¸à¹à¸­à¸à¸§à¸²à¸¡à¹à¸ªà¸µà¸¢à¸«à¸²à¸¢à¸à¸²à¸à¸à¸²à¸£à¹à¸à¸´à¸à¹à¸ à¹ à¸à¸µà¹à¸­à¸²à¸à¹à¸à¸´à¸à¸à¸¶à¹à¸à¸à¸²à¸à¸à¸²à¸£à¹à¸à¹à¸à¸²à¸à¹à¸­à¸à¸à¸¥à¸´à¹à¸à¸à¸±à¸à¸à¸µà¹
-    à¹à¸à¸£à¸à¸¨à¸¶à¸à¸©à¸²à¸à¹à¸­à¸¡à¸¹à¸¥à¹à¸¥à¸°à¸§à¸´à¹à¸à¸£à¸²à¸°à¸«à¹à¸à¹à¸§à¸¢à¸à¸à¹à¸­à¸à¸à¹à¸­à¸à¸à¸±à¸à¸ªà¸´à¸à¹à¸à¸¥à¸à¸à¸¸à¸à¸à¸¸à¸à¸à¸£à¸±à¹à¸
-    """,
-    unsafe_allow_html=True,
+You are fully responsible for your own trading and investment decisions.
+The developer is not liable for any losses that may result from using this tool.
+Always do your own research and analysis before investing.
+"""
 )
 
 col1, col2, col3 = st.columns([1,2,1])
@@ -130,7 +136,7 @@ with col2:
         "SET50","SET100",
         "SET50 Relative Strength (SET50 as base)",
         "SET100 Relative Strength (SET50 as base)",
-        "Crypto 100","Crypto 100 Relative Strength (BTC as base)","Crypto 100  Relative Strength (ETH as base)",
+        "Crypto 100","Crypto 100 Relative Strength (BTC as base)","Crypto 100 Relative Strength (ETH as base)",
         "Forex Pair","Commodity","Commodity Relative Strength (Gold as base)"
     ], default=["SET50"])
 
@@ -138,11 +144,11 @@ with col2:
     interval = "1d" if timeframe=="Daily" else "1wk"
     period = "6mo" if timeframe=="Daily" else "2y"
 
-    # â Always show custom input box (no need to select "Custom")
+    # Always show custom input box (no need to select "Custom")
     cs = st.text_area("Custom Symbols (optional)", placeholder="e.g. AOT.BK, BDMS.BK, CPALL.BK, AAPL, BABA")
     custom_symbols = [s.strip().upper() for s in cs.split(",") if s.strip()] if cs else []
 
-    run = st.button("â¶ Run Scanner")
+    run = st.button("Run Scanner")
 
 # =========================
 # Run Scanner
@@ -238,7 +244,7 @@ if run:
             data.append([f"{COMMODITY_NAMES[s]}/GOLD", sig])
         results["Commodity RS (Gold)"] = pd.DataFrame(data, columns=["Symbol","Signal"])
 
-    # â Custom section runs only if user typed something
+    # Custom section runs only if user typed something
     if custom_symbols:
         data = []
         for s in custom_symbols:
@@ -256,6 +262,6 @@ if run:
             if str(val).startswith("CrossDown"):
                 return "background-color: salmon; color: black;"
             return "color: grey;"
-        st.dataframe(df.style.applymap(colorize, subset=["Signal"]))
-
-
+        styler = df.style
+        styler = styler.map(colorize, subset=["Signal"]) if hasattr(styler, "map") else styler.applymap(colorize, subset=["Signal"])
+        st.dataframe(styler)
