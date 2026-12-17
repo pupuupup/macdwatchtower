@@ -109,17 +109,17 @@ def relative_strength(sym_a, sym_b, interval="1d", period="6mo"):
 # =========================
 # Streamlit UI
 # =========================
-st.title("📊 MACD Watchtower by pupuupup")
+st.title("ð MACD Watchtower by pupuupup")
 st.markdown(
     """
-    ⚠️ คำชี้แจง (Disclaimer)
+    â ï¸ à¸à¸³à¸à¸µà¹à¹à¸à¸ (Disclaimer)
 
-    เครื่องมือนี้ MACD Watchtower by pupuupup ถูกสร้างขึ้นเพื่อวัตถุประสงค์ด้านการศึกษาและการวิจัยเท่านั้น
-    ไม่ถือเป็นคำแนะนำทางการเงิน การลงทุน หรือสัญญาณการซื้อขาย แต่อย่างใด
+    à¹à¸à¸£à¸·à¹à¸­à¸à¸¡à¸·à¸­à¸à¸µà¹ MACD Watchtower by pupuupup à¸à¸¹à¸à¸ªà¸£à¹à¸²à¸à¸à¸¶à¹à¸à¹à¸à¸·à¹à¸­à¸§à¸±à¸à¸à¸¸à¸à¸£à¸°à¸ªà¸à¸à¹à¸à¹à¸²à¸à¸à¸²à¸£à¸¨à¸¶à¸à¸©à¸²à¹à¸¥à¸°à¸à¸²à¸£à¸§à¸´à¸à¸±à¸¢à¹à¸à¹à¸²à¸à¸±à¹à¸
+    à¹à¸¡à¹à¸à¸·à¸­à¹à¸à¹à¸à¸à¸³à¹à¸à¸°à¸à¸³à¸à¸²à¸à¸à¸²à¸£à¹à¸à¸´à¸ à¸à¸²à¸£à¸¥à¸à¸à¸¸à¸ à¸«à¸£à¸·à¸­à¸ªà¸±à¸à¸à¸²à¸à¸à¸²à¸£à¸à¸·à¹à¸­à¸à¸²à¸¢ à¹à¸à¹à¸­à¸¢à¹à¸²à¸à¹à¸
 
-    ผู้ใช้งานทุกคนต้องรับผิดชอบต่อการตัดสินใจในการซื้อขายและลงทุนของตนเองทั้งหมด
-    ผู้พัฒนาไม่รับผิดชอบต่อความเสียหายทางการเงินใด ๆ ที่อาจเกิดขึ้นจากการใช้งานแอปพลิเคชันนี้
-    โปรดศึกษาข้อมูลและวิเคราะห์ด้วยตนเองก่อนตัดสินใจลงทุนทุกครั้ง
+    à¸à¸¹à¹à¹à¸à¹à¸à¸²à¸à¸à¸¸à¸à¸à¸à¸à¹à¸­à¸à¸£à¸±à¸à¸à¸´à¸à¸à¸­à¸à¸à¹à¸­à¸à¸²à¸£à¸à¸±à¸à¸ªà¸´à¸à¹à¸à¹à¸à¸à¸²à¸£à¸à¸·à¹à¸­à¸à¸²à¸¢à¹à¸¥à¸°à¸¥à¸à¸à¸¸à¸à¸à¸­à¸à¸à¸à¹à¸­à¸à¸à¸±à¹à¸à¸«à¸¡à¸
+    à¸à¸¹à¹à¸à¸±à¸à¸à¸²à¹à¸¡à¹à¸£à¸±à¸à¸à¸´à¸à¸à¸­à¸à¸à¹à¸­à¸à¸§à¸²à¸¡à¹à¸ªà¸µà¸¢à¸«à¸²à¸¢à¸à¸²à¸à¸à¸²à¸£à¹à¸à¸´à¸à¹à¸ à¹ à¸à¸µà¹à¸­à¸²à¸à¹à¸à¸´à¸à¸à¸¶à¹à¸à¸à¸²à¸à¸à¸²à¸£à¹à¸à¹à¸à¸²à¸à¹à¸­à¸à¸à¸¥à¸´à¹à¸à¸à¸±à¸à¸à¸µà¹
+    à¹à¸à¸£à¸à¸¨à¸¶à¸à¸©à¸²à¸à¹à¸­à¸¡à¸¹à¸¥à¹à¸¥à¸°à¸§à¸´à¹à¸à¸£à¸²à¸°à¸«à¹à¸à¹à¸§à¸¢à¸à¸à¹à¸­à¸à¸à¹à¸­à¸à¸à¸±à¸à¸ªà¸´à¸à¹à¸à¸¥à¸à¸à¸¸à¸à¸à¸¸à¸à¸à¸£à¸±à¹à¸
     """,
     unsafe_allow_html=True,
 )
@@ -138,11 +138,11 @@ with col2:
     interval = "1d" if timeframe=="Daily" else "1wk"
     period = "6mo" if timeframe=="Daily" else "2y"
 
-    # ✅ Always show custom input box (no need to select "Custom")
+    # â Always show custom input box (no need to select "Custom")
     cs = st.text_area("Custom Symbols (optional)", placeholder="e.g. AOT.BK, BDMS.BK, CPALL.BK, AAPL, BABA")
     custom_symbols = [s.strip().upper() for s in cs.split(",") if s.strip()] if cs else []
 
-    run = st.button("▶ Run Scanner")
+    run = st.button("â¶ Run Scanner")
 
 # =========================
 # Run Scanner
@@ -238,7 +238,7 @@ if run:
             data.append([f"{COMMODITY_NAMES[s]}/GOLD", sig])
         results["Commodity RS (Gold)"] = pd.DataFrame(data, columns=["Symbol","Signal"])
 
-    # ✅ Custom section runs only if user typed something
+    # â Custom section runs only if user typed something
     if custom_symbols:
         data = []
         for s in custom_symbols:
@@ -257,4 +257,5 @@ if run:
                 return "background-color: salmon; color: black;"
             return "color: grey;"
         st.dataframe(df.style.applymap(colorize, subset=["Signal"]))
+
 
